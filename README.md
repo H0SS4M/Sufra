@@ -5,16 +5,22 @@ This repository is the start of Sufra's backend. We will grow it session by sess
 
 The project is **plain Java** and uses Maven to run its tests.
 
-## Run it (as it is today)
+## Build, test, and run
 
-From the repository folder:
+From the repository folder, run the tests and build with Maven:
 
 ```
-javac -d out $(find src -name "*.java")
-java -cp out com.sufra.SufraApp
+mvn test
 ```
 
-Expected output:
+Run the sample application with:
+
+```
+mvn package
+java -cp target/classes com.sufra.SufraApp
+```
+
+The sample output includes:
 
 ```
 Sufra - tonight's orders
@@ -24,8 +30,6 @@ SF-1002 011****5432 2 km, SUFRA20  -> Subtotal EGP 420.00 | Discount EGP 50.00 |
 SF-1003 012****7890 9 km, no promo   -> Subtotal EGP 300.00 | Discount EGP 0.00 | Delivery EGP 0.00 | Total EGP 300.00
 SF-1003 is OUT_FOR_DELIVERY
 ```
-
-Run the tests with `mvn test`.
 
 ## The code
 
