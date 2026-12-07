@@ -2,6 +2,9 @@ package com.sufra.pricing;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class deliveryPricingTest {
@@ -41,5 +44,12 @@ public class deliveryPricingTest {
     void distanceMoreThan7deliveryFeeTest(){
         long discount=deliveryPricing.feeFor(20_000L,9);
         assertEquals(4_000L,discount);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints={0,16})
+    void exceptionDistancedeliveryFeeTest(int distance){
+        assertThrows(IllegalArgumentException.class,
+                () -> deliveryPricing.feeFor(20_000L, distance));
     }
 }
