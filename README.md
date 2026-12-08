@@ -3,25 +3,31 @@
 Sufra is a cloud kitchen in Cairo that delivers Egyptian home food: koshary, hawawshi, molokhia, feteer, Om Ali.
 This repository is the start of Sufra's backend. We will grow it session by session.
 
-Right now it is **plain Java**: no build tool and no tests. Your first job is to change that.
+The backend is built with Maven and tested with JUnit 5.
 
-## Run it (as it is today)
+## Run it
 
-From the repository folder:
+Run the test suite from the repository folder:
 
 ```
-javac -d out $(find src -name "*.java")
-java -cp out com.sufra.SufraApp
+mvn test
 ```
 
-Expected output:
+To run the sample application after compiling:
+
+```
+mvn -q -DskipTests package
+java -cp target/classes com.sufra.SufraApp
+```
+
+Sample output:
 
 ```
 Sufra - tonight's orders
 Menu has 8 items
 SF-1001 010****5678 6 km, no promo   -> Subtotal EGP 230.00 | Discount EGP 0.00 | Delivery EGP 25.00 | Total EGP 255.00
 SF-1002 011****5432 2 km, SUFRA20  -> Subtotal EGP 420.00 | Discount EGP 50.00 | Delivery EGP 0.00 | Total EGP 370.00
-SF-1003 012****7890 9 km, no promo   -> Subtotal EGP 300.00 | Discount EGP 0.00 | Delivery EGP 40.00 | Total EGP 340.00
+SF-1003 012****7890 9 km, no promo   -> Subtotal EGP 300.00 | Discount EGP 0.00 | Delivery EGP 0.00 | Total EGP 300.00
 SF-1003 is OUT_FOR_DELIVERY
 ```
 
