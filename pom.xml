@@ -25,9 +25,6 @@
     </dependencies>
 
     <build>
-        <!-- Keep the original layout: main code in src/, tests in test/ -->
-        <sourceDirectory>src</sourceDirectory>
-        <testSourceDirectory>test</testSourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
