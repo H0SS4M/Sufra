@@ -1,4 +1,4 @@
-package com.sufra.order;
+package order;
 
 import com.sufra.menu.MenuItem;
 

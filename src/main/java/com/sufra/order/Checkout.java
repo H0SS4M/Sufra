@@ -1,4 +1,4 @@
-package com.sufra.order;
+package order;
 
 import com.sufra.pricing.DeliveryFeeCalculator;
 import com.sufra.pricing.PromoEngine;

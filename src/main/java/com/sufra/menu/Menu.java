@@ -1,4 +1,4 @@
-package com.sufra.menu;
+package menu;
 
 /**
  * The kitchen's menu. For now it is a fixed-size array searched with a loop.
