@@ -1,4 +1,4 @@
-package menu;
+package com.sufra.menu;
 
 public class ItemNotFoundException extends RuntimeException {
     private final String code;

@@ -1,4 +1,4 @@
-package pricing;
+package com.sufra.pricing;
 
 import com.sufra.common.Egp;
 

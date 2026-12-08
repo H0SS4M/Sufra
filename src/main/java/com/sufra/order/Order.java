@@ -1,4 +1,4 @@
-package order;
+package com.sufra.order;
 
 import com.sufra.common.Phone;
 import com.sufra.menu.MenuItem;
