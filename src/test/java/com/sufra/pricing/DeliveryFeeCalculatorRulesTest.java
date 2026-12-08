@@ -1,6 +1,11 @@
 package com.sufra.pricing;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -9,7 +14,29 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DeliveryFeeCalculatorRulesTest {
 
-    private final DeliveryFeeCalculator calc = new DeliveryFeeCalculator();
+    private static DeliveryFeeCalculator calc;
+
+    @BeforeAll
+    static void createCalculatorOnce() {
+        calc = new DeliveryFeeCalculator();
+        System.out.println(">>> DeliveryFeeCalculator test suite starting");
+    }
+
+    @AfterAll
+    static void releaseCalculator() {
+        calc = null;
+        System.out.println(">>> DeliveryFeeCalculator test suite finished");
+    }
+
+    @BeforeEach
+    void logTestStart(TestInfo testInfo) {
+        System.out.println("--- starting: " + testInfo.getDisplayName());
+    }
+
+    @AfterEach
+    void logTestEnd(TestInfo testInfo) {
+        System.out.println("--- finished: " + testInfo.getDisplayName());
+    }
 
     @Test
     void shouldGiveFreeDeliveryAtLimit() {
