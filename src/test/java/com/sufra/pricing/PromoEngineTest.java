@@ -2,6 +2,7 @@ package com.sufra.pricing;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -37,9 +38,11 @@ class PromoEngineTest {
         assertEquals("SUFRA20 needs an order of at least EGP 150.00", e.getMessage());
     }
 
-    @Test
-    void discountNeverGoesAboveFiftyPounds() {
-        assertEquals(5_000, promos.discountFor("SUFRA20", 42_000));
+    // 20% of 25_000 is exactly the EGP 50.00 cap
+    @ParameterizedTest(name = "subtotal {0} piastres gets {1} piastres off")
+    @CsvSource({"24995, 4999", "25000, 5000", "25005, 5000", "42000, 5000"})
+    void discountNeverGoesAboveFiftyPounds(long subtotalPiastres, long expectedDiscount) {
+        assertEquals(expectedDiscount, promos.discountFor("SUFRA20", subtotalPiastres));
     }
 
     @Test
