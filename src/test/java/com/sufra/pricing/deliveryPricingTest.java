@@ -3,6 +3,7 @@ package com.sufra.pricing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.sufra.pricing.DeliveryFeeCalculator;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,13 +13,24 @@ public class deliveryPricingTest {
 
     @BeforeEach
     void setUp() {
-        deliveryPricing = new DeliveryFeeCalculator();   // fresh object for every test
+        deliveryPricing = new DeliveryFeeCalculator();
     }
+
     @Test
-    void freeDeliveryTest(){
-        long discount=deliveryPricing.feeFor(30_000L,9);
-        assertEquals(0,discount);
+    void subtotalOfExactly300DeliversForFree() {
+        assertEquals(0L, deliveryPricing.feeFor(30_000L, 9));
     }
+
+    @Test
+    void subtotalJustBelow300PaysTheFee() {
+        assertEquals(4_000L, deliveryPricing.feeFor(29_999L, 9));
+    }
+
+    @Test
+    void subtotalJustAbove300DeliversForFree() {
+        assertEquals(0L, deliveryPricing.feeFor(30_001L, 9));
+    }
+
 
     @Test
     void distanceEqual3deliveryFeeTest(){
@@ -32,12 +44,12 @@ public class deliveryPricingTest {
     }
     @Test
     void distanceLessThan7deliveryFeeTest(){
-        long discount=deliveryPricing.feeFor(20_000L,7);
+        long discount=deliveryPricing.feeFor(20_000L,5);
         assertEquals(2_500L,discount);
     }
     @Test
     void distanceEqual7deliveryFeeTest(){
-        long discount=deliveryPricing.feeFor(20_000L,5);
+        long discount=deliveryPricing.feeFor(20_000L,7);
         assertEquals(2_500L,discount);
     }
     @Test
@@ -47,9 +59,10 @@ public class deliveryPricingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints={0,16})
-    void exceptionDistanceDeliveryFeeTest(int distance){
-        assertThrows(IllegalArgumentException.class,
-                () -> deliveryPricing.feeFor(20_000L, distance));
+    @ValueSource(ints = {0, 16})
+    void distanceOutsideDeliveryZoneIsRejectedWithMessage(int distanceKm) {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> deliveryPricing.feeFor(20_000L, distanceKm));
+        assertEquals("Outside the delivery zone: " + distanceKm + " km", ex.getMessage());
     }
 }
