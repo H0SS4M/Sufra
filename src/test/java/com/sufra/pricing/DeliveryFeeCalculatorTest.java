@@ -9,31 +9,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DeliveryFeeCalculatorTest {
 
-    // feeFor() is an instance method, so we create the calculator once here.
     private final DeliveryFeeCalculator calculator = new DeliveryFeeCalculator();
 
-
-    // ===== 1. Boundary trio around the free delivery threshold =====
-    // Checks that free delivery starts at exactly EGP 300.00 (30_000 piastres).
-
+    // Boundary trio around the free delivery threshold (30_000 piastres = EGP 300.00).
     @ParameterizedTest
     @CsvSource({
             "29999, 4000",
             "30000, 0",
             "30001, 0"
     })
-    void shouldCalculateDeliveryFeeAroundFreeDeliveryThreshold(
-            long subtotal, long expected) {
-
-        long actualFee = calculator.feeFor(subtotal, 9);
-
-        assertEquals(expected, actualFee);
+    void shouldChargeFeeBelowThresholdAndNoneAtOrAboveIt(long subtotal, long expected) {
+        assertEquals(expected, calculator.feeFor(subtotal, 9));
     }
 
-
-    // ===== 2. Delivery fee by distance =====
-    // Uses a 10_000 piastre subtotal (EGP 100) so the free delivery rule does not apply.
-
+    // Fee tiers by distance, with a subtotal below the threshold.
     @ParameterizedTest
     @CsvSource({
             "1, 1500",
@@ -43,67 +32,48 @@ class DeliveryFeeCalculatorTest {
             "8, 4000",
             "15, 4000"
     })
-    void shouldCalculateDeliveryFeeBasedOnDistance(
-            int distanceKm, long expectedFee) {
-
-        long actualFee = calculator.feeFor(10_000L, distanceKm);
-
-        assertEquals(expectedFee, actualFee);
+    void shouldChargeFeeByDistanceTier(int distanceKm, long expectedFee) {
+        assertEquals(expectedFee, calculator.feeFor(10_000L, distanceKm));
     }
 
-
-    // ===== 3. Distances outside the delivery zone =====
-    // Distances 0 and 16 must throw, with the exact error message.
-
+    // Distances 0 and 16 are outside the zone.
     @ParameterizedTest
     @CsvSource({
             "0",
             "16"
     })
-    void shouldRejectDistancesOutsideDeliveryZone(int distanceKm) {
-
+    void shouldRejectDistanceOutsideDeliveryZone(int distanceKm) {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> calculator.feeFor(10_000L, distanceKm)
         );
 
-        assertEquals(
-                "Outside the delivery zone: " + distanceKm + " km",
-                exception.getMessage()
-        );
+        assertEquals("Outside the delivery zone: " + distanceKm + " km", exception.getMessage());
     }
 
-
-    // ===== 4. Additional tests (plain @Test) =====
-
-    // Regression test for issue #1: exactly EGP 300.00 at 9 km must be free.
-    // Write this one first and run it before the fix, it must FAIL.
+    // Regression for issue #1: exactly EGP 300.00 at 9 km must be free.
     @Test
-    void shouldChargeNoFeeAtExactlyThresholdFromIssueOne() {
+    void shouldDeliverForFreeWhenSubtotalIsExactlyThresholdAt9Km() {
         assertEquals(0, calculator.feeFor(30_000L, 9));
     }
 
-    // Above the threshold at the maximum distance (15 km) must be free.
     @Test
-    void shouldChargeNoFeeAboveThresholdAtMaxDistance() {
+    void shouldDeliverForFreeAboveThresholdAt15Km() {
         assertEquals(0, calculator.feeFor(30_001L, 15));
     }
 
-    // One piastre below the threshold at the maximum distance (15 km) pays EGP 40.
     @Test
-    void shouldChargeFortyEgpBelowThresholdAtMaxDistance() {
+    void shouldChargeFortyEgpBelowThresholdAt15Km() {
         assertEquals(4_000, calculator.feeFor(29_999L, 15));
     }
 
-    // EGP 300.00 at 1 km must be free.
     @Test
-    void shouldApplyFreeDeliveryAtOneKilometre() {
+    void shouldDeliverForFreeAtExactlyThresholdAt1Km() {
         assertEquals(0, calculator.feeFor(30_000L, 1));
     }
 
-    // A negative distance (-1) must throw, with the exact error message.
     @Test
-    void shouldRejectNegativeDistanceWithMessage() {
+    void shouldRejectNegativeDistanceWithExactMessage() {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> calculator.feeFor(10_000L, -1)
