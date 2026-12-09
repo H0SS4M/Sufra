@@ -3,7 +3,8 @@
 Sufra is a cloud kitchen in Cairo that delivers Egyptian home food: koshary, hawawshi, molokhia, feteer, Om Ali.
 This repository is the start of Sufra's backend. We will grow it session by session.
 
-The project is **plain Java** and uses Maven to run its tests.
+The project is **plain Java**, targets **Java 17**, and uses Maven to build and run its tests.
+Install a JDK 17 and Maven.
 
 ## Build, test, and run
 
