@@ -7,7 +7,7 @@ public final class MenuItem {
     private final String code;
     private final String name;
     private final long pricePiastres;
-    private final com.sufra.menu.Category category;
+    private final Category category;
 
     public MenuItem(String code, String name, long pricePiastres, Category category) {
         if (code == null || code.isBlank()) {
