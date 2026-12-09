@@ -3,15 +3,21 @@
 Sufra is a cloud kitchen in Cairo that delivers Egyptian home food: koshary, hawawshi, molokhia, feteer, Om Ali.
 This repository is the start of Sufra's backend. We will grow it session by session.
 
-Right now it is **plain Java**: no build tool and no tests. Your first job is to change that.
+The backend is a Maven project (Java 17). Tests live in `src/test/java` and run with JUnit Jupiter.
 
-## Run it (as it is today)
+## Run the tests
 
 From the repository folder:
 
 ```
-javac -d out $(find src -name "*.java")
-java -cp out com.sufra.SufraApp
+mvn test
+```
+
+## Run the sample app
+
+```
+mvn -q compile
+java -cp target/classes com.sufra.SufraApp
 ```
 
 Expected output:
