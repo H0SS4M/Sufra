@@ -1,9 +1,7 @@
 package com.sufra.menu;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class Menu {
     public static final int CAPACITY = 50;
@@ -40,14 +38,8 @@ public class Menu {
     }
 
     public List<MenuItem> allItems() {
-        return List.copyOf(items.values());
+        return Collections.unmodifiableList(new ArrayList<>(items.values()));
     }
-
-//    public List<MenuItem> itemsIn(Category category) {
-//        return items.values().stream()
-//                .filter(item -> item.getCategory() == category)
-//                .collect(Collectors.toUnmodifiableList());
-//    }
 
     public List<MenuItem> itemsIn(Category category) {
         List<MenuItem> result = new ArrayList<>();
@@ -56,8 +48,7 @@ public class Menu {
                 result.add(item);
             }
         }
-//        return List.copyOf(result);
-        return result;
+        return Collections.unmodifiableList(new ArrayList<>(result));
     }
 
 }
