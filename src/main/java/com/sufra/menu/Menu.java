@@ -1,47 +1,63 @@
 package com.sufra.menu;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
- * The kitchen's menu. For now it is a fixed-size array searched with a loop.
- * (We will revisit this design when we reach collections.)
+ * The kitchen's menu, backed by an insertion-ordered map.
  */
 public class Menu {
     public static final int CAPACITY = 50;
 
-    private final MenuItem[] items = new MenuItem[CAPACITY];
-    private int count;
+    private final Map<String, MenuItem> items = new LinkedHashMap<>();
 
     public void add(MenuItem item) {
         if (item == null) {
             throw new IllegalArgumentException("Item is required");
         }
-        if (count == CAPACITY) {
+        if (items.size() == CAPACITY) {
             throw new IllegalStateException("Menu is full: " + CAPACITY + " items");
         }
-        if (contains(item.getCode())) {
+        if (items.containsKey(item.getCode())) {
             throw new IllegalArgumentException("Duplicate item code: " + item.getCode());
         }
-        items[count++] = item;
+
+        items.put(item.getCode(), item);
     }
 
     public MenuItem find(String code) {
-        for (int i = 0; i < count; i++) {
-            if (items[i].getCode().equals(code)) {
-                return items[i];
-            }
+        MenuItem item = items.get(code);
+
+        if (item == null) {
+            throw new ItemNotFoundException(code);
         }
-        throw new ItemNotFoundException(code);
+
+        return item;
     }
 
     public boolean contains(String code) {
-        for (int i = 0; i < count; i++) {
-            if (items[i].getCode().equals(code)) {
-                return true;
-            }
-        }
-        return false;
+        return items.containsKey(code);
     }
 
     public int size() {
-        return count;
+        return items.size();
+    }
+
+    public List<MenuItem> allItems() {
+        return List.copyOf(items.values());
+    }
+
+    public List<MenuItem> itemsIn(Category category) {
+        List<MenuItem> matchingItems = new ArrayList<>();
+
+        for (MenuItem item : items.values()) {
+            if (item.getCategory() == category) {
+                matchingItems.add(item);
+            }
+        }
+
+        return List.copyOf(matchingItems);
     }
 }
