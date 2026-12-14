@@ -55,5 +55,10 @@ public class Menu {
         return Collections.unmodifiableList(result);
     }
 
+    /** The menu from the cheapest dish to the most expensive one. */
+    public List<MenuItem> sortedByPrice() {
+        Set<MenuItem> sorted = new TreeSet<>(Comparator.comparingLong(MenuItem::getPricePiastres));
+        sorted.addAll(items.values());
+        return List.copyOf(sorted);
+    }
 }
-

@@ -1,0 +1,240 @@
+diff --git a/src/main/java/com/sufra/loyalty/LoyaltyProgram.java b/src/main/java/com/sufra/loyalty/LoyaltyProgram.java
+new file mode 100644
+index 0000000..a653ce8
+--- /dev/null
++++ b/src/main/java/com/sufra/loyalty/LoyaltyProgram.java
+@@ -0,0 +1,44 @@
++package com.sufra.loyalty;
++
++import com.sufra.common.Phone;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++
++/**
++ * Sufra Loyalty: customers earn 1 point for every EGP 10 they pay.
++ * With 100 points or more, they pay only 70% of their next order.
++ */
++public class LoyaltyProgram {
++    public static final int POINTS_FOR_REWARD = 100;
++    private static final long PIASTRES_PER_POINT = 1_000;          // EGP 10
++
++    private static final Map<String, Integer> points = new HashMap<>();
++    private static final Map<String, List<String>> history = new HashMap<>();
++
++    public void earn(Phone customer, String orderId, long paidPiastres) {
++        int earned = (int) (paidPiastres / PIASTRES_PER_POINT);
++        points.merge(customer.value(), earned, Integer::sum);
++        history.computeIfAbsent(customer.value(), key -> new ArrayList<>()).add(orderId + " +" + earned);
++    }
++
++    public int pointsOf(Phone customer) {
++        return points.getOrDefault(customer.value(), 0);
++    }
++
++    /** Loyal customers pay 70% of the subtotal. */
++    public long discountFor(Phone customer, long subtotalPiastres) {
++        if (pointsOf(customer) < POINTS_FOR_REWARD) {
++            return 0;
++        }
++        long toPay = (long) (subtotalPiastres * 0.7);
++        return subtotalPiastres - toPay;
++    }
++
++    /** The customer's history, newest last. */
++    public List<String> historyOf(Phone customer) {
++        return history.getOrDefault(customer.value(), new ArrayList<>());
++    }
++}
+diff --git a/src/main/java/com/sufra/menu/Menu.java b/src/main/java/com/sufra/menu/Menu.java
+index 635cd8f..c3f3171 100644
+--- a/src/main/java/com/sufra/menu/Menu.java
++++ b/src/main/java/com/sufra/menu/Menu.java
+@@ -55,5 +55,10 @@ public class Menu {
+         return Collections.unmodifiableList(result);
+     }
+ 
++    /** The menu from the cheapest dish to the most expensive one. */
++    public List<MenuItem> sortedByPrice() {
++        Set<MenuItem> sorted = new TreeSet<>(Comparator.comparingLong(MenuItem::getPricePiastres));
++        sorted.addAll(items.values());
++        return List.copyOf(sorted);
++    }
+ }
+-
+diff --git a/src/main/java/com/sufra/order/Checkout.java b/src/main/java/com/sufra/order/Checkout.java
+index e3e9d30..7ab1bec 100644
+--- a/src/main/java/com/sufra/order/Checkout.java
++++ b/src/main/java/com/sufra/order/Checkout.java
+@@ -18,7 +18,12 @@ public class Checkout {
+             throw new IllegalStateException("Cannot check out an empty order");
+         }
+         long subtotal = order.subtotalPiastres();
+-        long discount = promos.discountFor(promoCode, subtotal);
++        long discount;
++        try {
++            discount = promos.discountFor(promoCode, subtotal);
++        } catch (Exception e) {
++            discount = 0;                                       // a bad code should not block the order
++        }
+         long fee = deliveryFees.feeFor(subtotal, distanceKm);   // free delivery is decided before the discount
+         return new Receipt(subtotal, discount, fee);
+     }
+diff --git a/src/main/java/com/sufra/pricing/PromoEngine.java b/src/main/java/com/sufra/pricing/PromoEngine.java
+index 4c94990..b5774a3 100644
+--- a/src/main/java/com/sufra/pricing/PromoEngine.java
++++ b/src/main/java/com/sufra/pricing/PromoEngine.java
+@@ -17,7 +17,7 @@ public class PromoEngine {
+         if (code == null || code.isBlank()) {
+             return 0;
+         }
+-        if (!SUFRA20.equals(code.trim().toUpperCase())) {
++        if (code.trim().toUpperCase() != SUFRA20) {
+             throw new InvalidPromoException("Unknown promo code: " + code);
+         }
+         if (subtotalPiastres < MIN_ORDER) {
+diff --git a/src/test/java/com/sufra/loyalty/LoyaltyProgramTest.java b/src/test/java/com/sufra/loyalty/LoyaltyProgramTest.java
+new file mode 100644
+index 0000000..d9b6942
+--- /dev/null
++++ b/src/test/java/com/sufra/loyalty/LoyaltyProgramTest.java
+@@ -0,0 +1,44 @@
++package com.sufra.loyalty;
++
++import com.sufra.common.Phone;
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++class LoyaltyProgramTest {
++
++    @Test
++    void earnsOnePointForEveryTenPounds() {
++        LoyaltyProgram loyalty = new LoyaltyProgram();
++        Phone aya = new Phone("01012345678");
++
++        loyalty.earn(aya, "SF-1", 25_000);                      // EGP 250
++
++        assertEquals(25, loyalty.pointsOf(aya));
++    }
++
++    @Test
++    void loyalCustomersPaySeventyPercent() {
++        LoyaltyProgram loyalty = new LoyaltyProgram();
++        Phone omar = new Phone("01198765432");
++        loyalty.earn(omar, "SF-2", 100_000);                    // EGP 1,000 -> 100 points
++
++        assertEquals(3_000, loyalty.discountFor(omar, 10_000)); // 30% of EGP 100
++    }
++
++    @Test
++    void newCustomersGetNoDiscount() {
++        LoyaltyProgram loyalty = new LoyaltyProgram();
++
++        assertEquals(0, loyalty.discountFor(new Phone("01234567890"), 10_000));
++    }
++
++    @Test
++    void historyShowsEachOrder() {
++        LoyaltyProgram loyalty = new LoyaltyProgram();
++        Phone mona = new Phone("01555555555");
++        loyalty.earn(mona, "SF-3", 5_000);
++
++        assertEquals("SF-3 +5", loyalty.historyOf(mona).get(0));
++    }
++}
+diff --git a/src/test/java/com/sufra/menu/MenuSortTest.java b/src/test/java/com/sufra/menu/MenuSortTest.java
+new file mode 100644
+index 0000000..6bdfe2b
+--- /dev/null
++++ b/src/test/java/com/sufra/menu/MenuSortTest.java
+@@ -0,0 +1,23 @@
++package com.sufra.menu;
++
++import org.junit.jupiter.api.Test;
++
++import java.util.List;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++class MenuSortTest {
++
++    @Test
++    void cheapestDishComesFirst() {
++        Menu menu = new Menu();
++        MenuItem molokhia = new MenuItem("MLK-R", "Molokhia with rice", 12_000, Category.MAIN);
++        MenuItem sobia = new MenuItem("SOB-1", "Sobia", 3_000, Category.DRINK);
++        MenuItem koshary = new MenuItem("KSH-L", "Koshary, large", 8_500, Category.MAIN);
++        menu.add(molokhia);
++        menu.add(sobia);
++        menu.add(koshary);
++
++        assertEquals(List.of(sobia, koshary, molokhia), menu.sortedByPrice());
++    }
++}
+diff --git a/src/test/java/com/sufra/order/CheckoutTest.java b/src/test/java/com/sufra/order/CheckoutTest.java
+new file mode 100644
+index 0000000..95e07ef
+--- /dev/null
++++ b/src/test/java/com/sufra/order/CheckoutTest.java
+@@ -0,0 +1,26 @@
++package com.sufra.order;
++
++import com.sufra.common.Phone;
++import com.sufra.menu.Category;
++import com.sufra.menu.MenuItem;
++import com.sufra.pricing.DeliveryFeeCalculator;
++import com.sufra.pricing.PromoEngine;
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++class CheckoutTest {
++
++    @Test
++    void appliesTheCodeAndTheDeliveryFee() {
++        Checkout checkout = new Checkout(new DeliveryFeeCalculator(), new PromoEngine());
++        Order order = new Order("SF-10", new Phone("01012345678"));
++        order.addLine(new MenuItem("MLK-R", "Molokhia with rice", 12_000, Category.MAIN), 2);   // EGP 240
++
++        Receipt receipt = checkout.price(order, 5, "SUFRA20");
++
++        assertEquals(4_800, receipt.getDiscount());
++        assertEquals(2_500, receipt.getDeliveryFee());
++        assertEquals(21_700, receipt.getTotal());
++    }
++}
+diff --git a/src/test/java/com/sufra/pricing/PromoEngineTest.java b/src/test/java/com/sufra/pricing/PromoEngineTest.java
+new file mode 100644
+index 0000000..6b9b470
+--- /dev/null
++++ b/src/test/java/com/sufra/pricing/PromoEngineTest.java
+@@ -0,0 +1,26 @@
++package com.sufra.pricing;
++
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++
++class PromoEngineTest {
++
++    private final PromoEngine promos = new PromoEngine();
++
++    @Test
++    void sufra20GivesTwentyPercent() {
++        assertEquals(4_000, promos.discountFor("SUFRA20", 20_000));
++    }
++
++    @Test
++    void discountIsCappedAtFiftyPounds() {
++        assertEquals(5_000, promos.discountFor("SUFRA20", 40_000));
++    }
++
++    @Test
++    void unknownCodeIsRefused() {
++        assertThrows(InvalidPromoException.class, () -> promos.discountFor("FREEFOOD", 20_000));
++    }
++}
