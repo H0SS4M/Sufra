@@ -13,4 +13,14 @@ class DeliveryFeeRulesTest {
     void orderOfExactlyEgp300DeliversForFree() {
         assertEquals(0L, calculator.feeFor(30_000L, 9));
     }
+
+    @Test
+    void orderOnePiastreBelowEgp300PaysTheDistanceFee() {
+        assertEquals(4_000L, calculator.feeFor(29_999L, 9));
+    }
+
+    @Test
+    void orderOnePiastreAboveEgp300DeliversForFree() {
+        assertEquals(0L, calculator.feeFor(30_001L, 9));
+    }
 }
