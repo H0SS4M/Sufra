@@ -17,7 +17,7 @@ public class PromoEngine {
         if (code == null || code.isBlank()) {
             return 0;
         }
-        if (!SUFRA20.equals(code.trim().toUpperCase())) {
+        if (code.trim().toUpperCase() != SUFRA20) {
             throw new InvalidPromoException("Unknown promo code: " + code);
         }
         if (subtotalPiastres < MIN_ORDER) {

@@ -18,7 +18,12 @@ public class Checkout {
             throw new IllegalStateException("Cannot check out an empty order");
         }
         long subtotal = order.subtotalPiastres();
-        long discount = promos.discountFor(promoCode, subtotal);
+        long discount;
+        try {
+            discount = promos.discountFor(promoCode, subtotal);
+        } catch (Exception e) {
+            discount = 0;                                       // a bad code should not block the order
+        }
         long fee = deliveryFees.feeFor(subtotal, distanceKm);   // free delivery is decided before the discount
         return new Receipt(subtotal, discount, fee);
     }
