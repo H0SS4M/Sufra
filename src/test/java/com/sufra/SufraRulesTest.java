@@ -11,8 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class SufraRulesTest {
     private final MenuItem item = new MenuItem("KSH-L", "Koshary", 8_500, Category.MAIN);
@@ -50,7 +49,8 @@ public class SufraRulesTest {
 
     @Test
     void promoNeedsMinimumOrder() {
-        assertThrows(InvalidPromoException.class,
+        InvalidPromoException e = assertThrows(InvalidPromoException.class,
                 () -> new PromoEngine().discountFor("SUFRA20", 14_999L));
+        assertTrue(e.getMessage().startsWith("SUFRA20 needs an order of at least"));
     }
 }
