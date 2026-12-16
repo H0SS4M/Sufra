@@ -22,6 +22,16 @@ public final class Phone {
     }
 
     @Override
+    public boolean equals(Object other) {
+        return other instanceof Phone phone && value.equals(phone.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return value.hashCode();
+    }
+
+    @Override
     public String toString() {
         return masked();
     }
