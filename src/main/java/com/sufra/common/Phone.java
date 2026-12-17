@@ -25,4 +25,21 @@ public final class Phone {
     public String toString() {
         return masked();
     }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof Phone other)) {
+            return false;
+        }
+
+        return value.equals(other.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return value.hashCode();
+    }
 }
