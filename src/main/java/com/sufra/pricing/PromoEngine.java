@@ -1,6 +1,12 @@
 package com.sufra.pricing;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 import com.sufra.common.Egp;
+import com.sufra.common.Phone;
 
 /**
  * Sufra has one promo code for now: SUFRA20.
@@ -11,6 +17,8 @@ public class PromoEngine {
     public static final int PERCENT = 20;
     public static final long MIN_ORDER = 15_000L;    // EGP 150.00
     public static final long MAX_DISCOUNT = 5_000L;  // EGP 50.00
+    static Map<Phone, Set<String>> usedCodes = new HashMap<>();
+
 
     /** No code (null or blank) means no discount. */
     public long discountFor(String code, long subtotalPiastres) {
@@ -25,5 +33,28 @@ public class PromoEngine {
         }
         long discount = subtotalPiastres * PERCENT / 100;
         return Math.min(discount, MAX_DISCOUNT);
+    }
+
+    public long redeem(String code, long subtotalPiastres, Phone customer) {
+        if (code == null || code.isBlank()) {
+            return 0;
+        }
+        String normalized = code.trim().toUpperCase();
+        if (hasUsed(customer, normalized)) {
+            throw new InvalidPromoException(normalized + " was already used by " + customer.masked());
+        }
+        long discount = discountFor(code, subtotalPiastres);
+        if (discount > 0) {
+            usedCodes.computeIfAbsent(customer, ignored -> new HashSet<>()).add(normalized);
+        }
+        return discount;
+    }
+
+    public boolean hasUsed(Phone customer, String code) {
+        if (code == null || code.isBlank()) {
+            return false;
+        }
+        Set<String> codes = usedCodes.get(customer);
+        return codes != null && codes.contains(code.trim().toUpperCase());
     }
 }
