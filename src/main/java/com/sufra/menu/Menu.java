@@ -1,12 +1,13 @@
+
 package com.sufra.menu;
 
 import com.sufra.common.Egp;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
- * The kitchen's menu. For now it is a fixed-size array searched with a loop.
- * (We will revisit this design when we reach collections.)
+ * The kitchen's menu, preserving the order in which items are added.
  */
 public class Menu {
     public static final int CAPACITY = 50;
@@ -53,12 +54,22 @@ public class Menu {
     }
 
     public List<MenuItem> itemsIn(Category category) {
+        return search(item -> item.getCategory() == category);
+    }
+
+    List<MenuItem> search(Predicate<MenuItem> filter) {
         List<MenuItem> result = new ArrayList<>();
         for (MenuItem item : items.values()) {
-            if (item.getCategory() == category) {
+            if (filter.test(item)) {
                 result.add(item);
             }
         }
+        return Collections.unmodifiableList(result);
+    }
+
+    List<MenuItem> sortedBy(Comparator<MenuItem> order) {
+        List<MenuItem> result = new ArrayList<>(items.values());
+        result.sort(order);
         return Collections.unmodifiableList(result);
     }
 }
