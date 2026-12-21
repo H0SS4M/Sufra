@@ -1,5 +1,7 @@
 package com.sufra.menu;
 
+import com.sufra.common.Egp;
+
 import java.util.*;
 
 /**
@@ -9,8 +11,7 @@ import java.util.*;
 public class Menu {
     public static final int CAPACITY = 50;
 
-    //private final MenuItem[] items = new MenuItem[CAPACITY];
-    private final Map<String, MenuItem> items= new LinkedHashMap<String, MenuItem>() {};
+    private final Map<String, MenuItem> items = new LinkedHashMap<>();
 
     public void add(MenuItem item) {
         if (item == null) {
@@ -25,12 +26,18 @@ public class Menu {
         items.put(item.getCode(), item);
     }
 
+    public Optional<MenuItem> lookup(String code) {
+        return Optional.ofNullable(items.get(code));
+    }
+
     public MenuItem find(String code) {
-        MenuItem item =items.get(code);
-        if(item==null){
-            throw new ItemNotFoundException(code);
-        }
-        return item;
+        return lookup(code).orElseThrow(() -> new ItemNotFoundException(code));
+    }
+
+    public String priceOf(String code) {
+        return lookup(code)
+                .map(item -> item.getName() + ": " + Egp.format(item.getPricePiastres()))
+                .orElse(code + " is not on the menu");
     }
 
     public boolean contains(String code) {
@@ -41,12 +48,12 @@ public class Menu {
         return items.size();
     }
 
-    public List<MenuItem> allItems(){
+    public List<MenuItem> allItems() {
         return Collections.unmodifiableList(new ArrayList<>(items.values()));
     }
 
-    public List<MenuItem> itemsIn(Category category){
-        List<MenuItem> result=new ArrayList<>();
+    public List<MenuItem> itemsIn(Category category) {
+        List<MenuItem> result = new ArrayList<>();
         for (MenuItem item : items.values()) {
             if (item.getCategory() == category) {
                 result.add(item);
@@ -54,6 +61,4 @@ public class Menu {
         }
         return Collections.unmodifiableList(result);
     }
-
 }
-
